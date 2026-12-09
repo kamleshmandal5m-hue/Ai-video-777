@@ -28,7 +28,13 @@ jobs:
             find "$SDK_ROOT" -maxdepth 4 -type f -name sdkmanager 2>/dev/null || true
             exit 1
           fi
+          set +o pipefail
           yes | "$SDKMANAGER" --licenses
+          sdkmanager_status=${PIPESTATUS[1]}
+          set -o pipefail
+          if [ "$sdkmanager_status" -ne 0 ]; then
+            exit "$sdkmanager_status"
+          fi
           "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
       - name: Build debug APK
         run: gradle assembleDebug
